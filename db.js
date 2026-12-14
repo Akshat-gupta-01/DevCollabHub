@@ -478,14 +478,32 @@ const DB = {
     }
   },
 
+  // Two timers: a light notification poll every 5 seconds, so a connection
+  // request appears almost at once, and a full sync every 20 seconds.
   startPolling() {
     if (this.polling || !this.authUser) return;
-    this.polling = window.setInterval(() => {
-      if (!document.hidden) this.refreshRemote().catch(() => {});
-    }, 15000);
+    this.polling = {
+      notifications: window.setInterval(() => {
+        if (!document.hidden) this.refreshNotifications().catch(() => {});
+      }, 5000),
+      full: window.setInterval(() => {
+        if (!document.hidden) this.refreshRemote().catch(() => {});
+      }, 20000)
+    };
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) this.refreshRemote().catch(() => {});
     });
+  },
+
+  async refreshNotifications() {
+    const userId = this.authUser?.id;
+    if (!userId) return;
+    const rows = await CloudDB.rest('/notifications?target_user_id=eq.' +
+      encodeURIComponent(userId) + '&select=*&order=created_at.desc');
+    const known = new Set((this.cache.notifications || []).map(item => item.id));
+    const fresh = (rows || []).map(row => this.fromNotification(row));
+    this.cache.notifications = fresh;
+    fresh.filter(item => !known.has(item.id)).forEach(item => this.emit('dch_new_notification', item));
   },
 
   async refreshRemote() {
@@ -690,9 +708,10 @@ const DB = {
 
   async markAllNotificationsRead(userId) {
     if (userId !== this.authUser?.id) return;
-    const unread = this.cache.notifications.filter(item => !item.read);
+    // Connection requests need an answer, so "mark all read" leaves them alone.
+    const unread = this.cache.notifications.filter(item => !item.read && item.type !== 'request');
     if (!unread.length) return;
-    await CloudDB.rest('/notifications?target_user_id=eq.' + encodeURIComponent(userId) + '&read=eq.false', {
+    await CloudDB.rest('/notifications?target_user_id=eq.' + encodeURIComponent(userId) + '&read=eq.false&type=neq.request', {
       method: 'PATCH', body: JSON.stringify({ read: true })
     });
     unread.forEach(item => { item.read = true; });
@@ -709,6 +728,27 @@ const DB = {
 
   getUnreadNotificationCount(userId) {
     return this.getNotifications(userId).filter(item => !item.read).length;
+  },
+
+  // Right swipes that wait for this user's answer.
+  getConnectionRequests(userId) {
+    if (userId !== this.authUser?.id) return [];
+    return this.getNotifications(userId)
+      .filter(item => item.type === 'request' && !item.read && item.fromUserId)
+      .map(item => {
+        const user = this.getUser(item.fromUserId);
+        if (!user) return null;
+        this.ensureAvatar(user);
+        return Object.assign({}, user, { notificationId: item.id, requestedAt: item.ts });
+      })
+      .filter(Boolean);
+  },
+
+  async respondToRequest(requesterId, accept) {
+    if (!this.authUser?.id) throw new Error('Please sign in again.');
+    await CloudDB.rpc('respond_to_request', { requester_id: requesterId, accept: Boolean(accept) });
+    await this.hydrate();
+    return Boolean(accept);
   },
 
   getConvoKey(userIdA, userIdB) {

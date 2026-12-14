@@ -1273,6 +1273,88 @@ kbd {
   50% { transform: scale(1.25); opacity: 0.6; }
 }
 
+/* ---------- Connection requests ---------- */
+.notif-item-actions,
+.notif-popup-actions,
+.chat-request-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.notif-accept,
+.notif-decline {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: var(--primary);
+  color: var(--card);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.notif-decline {
+  background: var(--card);
+  color: var(--ink);
+}
+.notif-accept:hover,
+.notif-decline:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.chat-requests {
+  border-bottom: 1.5px solid var(--line-strong);
+  background: var(--paper2);
+  padding: 12px 14px;
+}
+.chat-requests-title {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.chat-requests-title span {
+  background: var(--primary);
+  color: var(--card);
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+.chat-request-item {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+}
+.chat-request-item + .chat-request-item {
+  border-top: 1px dashed var(--line-strong);
+}
+.chat-request-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.chat-request-info strong {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+.chat-request-info > span {
+  font-size: 0.72rem;
+  color: var(--text2);
+}
+.chat-request-actions { margin-top: 6px; }
+
 /* ---------- Motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }

@@ -235,6 +235,7 @@ function initNotifications() {
     if (notif && (!notif.targetUserId || notif.targetUserId === ME.id)) {
       showFloatingNotification(notif);
       renderNotificationsList();
+      if (notif.type === 'request' || notif.type === 'match') renderChatList();
       updateBadges();
       AudioEngine.playPing();
 
@@ -253,33 +254,51 @@ function showFloatingNotification(notif) {
   const container = document.getElementById('notificationPopupContainer');
   if (!container) return;
 
+  const isRequest = notif.type === 'request' && notif.fromUserId;
+  const sender = isRequest ? DB.getUser(notif.fromUserId) : null;
+  const avatar = sender?.avatar || notif.avatar || DB.generateAvatar('🔔', '#3b82f6');
+
   const card = document.createElement('div');
   card.className = 'notif-popup-card';
   card.innerHTML = `
-    <img src="${notif.avatar || DB.generateAvatar('🔔', '#3b82f6')}" class="notif-popup-avatar" alt="" />
+    <img src="${avatar}" class="notif-popup-avatar" alt="" />
     <div class="notif-popup-text">
       <div class="notif-popup-title">${escHtml(notif.title)}</div>
       <div class="notif-popup-desc">${escHtml(notif.body)}</div>
+      ${isRequest ? `<div class="notif-popup-actions">
+        <button class="notif-accept" data-act="accept">Accept</button>
+        <button class="notif-decline" data-act="decline">Decline</button>
+      </div>` : ''}
     </div>
   `;
 
-  card.onclick = () => {
-    if (notif.link) handleNotificationLink(notif.link);
+  card.onclick = (event) => {
+    const act = event.target?.dataset?.act;
+    if (act && isRequest) {
+      event.stopPropagation();
+      respondToConnectionRequest(notif.fromUserId, act === 'accept');
+      card.remove();
+      return;
+    }
+    if (notif.link && !isRequest) handleNotificationLink(notif.link);
     card.remove();
   };
 
   container.appendChild(card);
+  // Requests wait for an answer, so they stay longer than normal alerts.
   setTimeout(() => {
     card.style.opacity = '0';
     card.style.transform = 'translateX(60px)';
     setTimeout(() => card.remove(), 250);
-  }, 4500);
+  }, isRequest ? 20000 : 4500);
 }
 
 function handleNotificationLink(link) {
   if (link.startsWith('chat:')) {
     const devId = link.replace('chat:', '');
     openChatWithUser(devId);
+  } else if (link.startsWith('request:')) {
+    openDevDetailModalById(link.replace('request:', ''));
   } else if (link.startsWith('project:')) {
     showView('projects');
   }
@@ -317,20 +336,29 @@ function renderNotificationsList() {
     return;
   }
 
-  listEl.innerHTML = notifs.map(n => `
+  listEl.innerHTML = notifs.map(n => {
+    const isRequest = n.type === 'request' && !n.read && n.fromUserId;
+    const sender = n.fromUserId ? DB.getUser(n.fromUserId) : null;
+    return `
     <div class="notif-item ${!n.read ? 'unread' : ''}" onclick="handleNotificationClick('${n.id}', '${n.link || ''}')">
-      <img src="${n.avatar || DB.generateAvatar('🔔', '#3b82f6')}" class="notif-item-avatar" alt="" />
+      <img src="${sender?.avatar || n.avatar || DB.generateAvatar('🔔', '#3b82f6')}" class="notif-item-avatar" alt="" />
       <div class="notif-item-content">
         <div class="notif-item-title">${escHtml(n.title)}</div>
         <div class="notif-item-body">${escHtml(n.body)}</div>
         <div class="notif-item-time">${timeAgo(n.ts || Date.now())}</div>
+        ${isRequest ? `<div class="notif-item-actions">
+          <button class="notif-accept" onclick="event.stopPropagation();respondToConnectionRequest('${n.fromUserId}', true)">Accept</button>
+          <button class="notif-decline" onclick="event.stopPropagation();respondToConnectionRequest('${n.fromUserId}', false)">Decline</button>
+        </div>` : ''}
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function handleNotificationClick(notifId, link) {
-  DB.markNotificationRead(notifId).catch(() => {});
+  // A request stays unread until the user accepts or declines it.
+  if (!(link || '').startsWith('request:')) DB.markNotificationRead(notifId).catch(() => {});
   renderNotificationsList();
   updateBadges();
 
@@ -353,7 +381,34 @@ async function markAllNotificationsRead() {
   showToast('✅ Notifications marked as read');
 }
 
-// Local-only data layer - no cloud UI or configuration needed
+async function respondToConnectionRequest(requesterId, accept) {
+  if (!ME || !requesterId) return;
+  const dev = DB.getUser(requesterId);
+  const name = dev?.name || 'This developer';
+  const menu = document.getElementById('notificationsMenu');
+  if (menu) menu.style.display = 'none';
+
+  try {
+    await DB.respondToRequest(requesterId, accept);
+  } catch (err) {
+    showToast('⚠️ ' + err.message);
+    return;
+  }
+
+  renderNotificationsList();
+  renderChatList();
+  renderMatches();
+  buildCardQueue();
+  renderCards();
+  updateBadges();
+
+  if (accept) {
+    AudioEngine.playMatch();
+    showToast('✅ You are now connected with ' + name);
+  } else {
+    showToast('Request from ' + name + ' declined.');
+  }
+}
 
 // ============================================================
 //  5. COMMAND PALETTE (Ctrl + K / ⌘ + K)
@@ -743,6 +798,9 @@ async function finalizeSwipe(direction) {
   document.removeEventListener('touchend', dragEnd);
 
   const isMatch = await DB.recordSwipe(ME.id, devId, direction === 'super' ? 'super' : direction);
+  if (!isMatch && (direction === 'right' || direction === 'super')) {
+    showToast('📨 Connection request sent to ' + dev.name);
+  }
 
   const swipes = DB.getSwipes(ME.id);
   const likesEl = document.getElementById('statLikes');
@@ -1232,20 +1290,44 @@ async function setApplicantStatus(projectId, applicantId, status) {
 // ============================================================
 //  10. END-TO-END ENCRYPTED MESSAGES & COLLAB TOOLS
 // ============================================================
+function connectionRequestsHtml() {
+  const requests = DB.getConnectionRequests(ME.id);
+  if (requests.length === 0) return '';
+
+  return `
+    <div class="chat-requests">
+      <div class="chat-requests-title">Connection requests <span>${requests.length}</span></div>
+      ${requests.map(dev => `
+        <div class="chat-request-item">
+          <img src="${dev.avatar}" class="chat-item-avatar" alt="${escHtml(dev.name)}" />
+          <div class="chat-request-info">
+            <strong>${escHtml(dev.name)}</strong>
+            <span>${escHtml(dev.title || 'Developer')} wants to connect</span>
+            <div class="chat-request-actions">
+              <button class="notif-accept" onclick="respondToConnectionRequest('${dev.id}', true)">Accept</button>
+              <button class="notif-decline" onclick="respondToConnectionRequest('${dev.id}', false)">Decline</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
 function renderChatList() {
   const container = document.getElementById('chatItems');
   if (!container) return;
   const matchedUsers = DB.getMatchedUsers(ME.id);
+  const requestsHtml = connectionRequestsHtml();
 
   if (matchedUsers.length === 0) {
-    container.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text3);font-size:.85rem">
+    container.innerHTML = requestsHtml + `<div style="padding:24px;text-align:center;color:var(--text3);font-size:.85rem">
       No matches yet. Swipe to connect!<br><br>
       <button class="btn-primary" style="font-size:.8rem;padding:8px 16px" onclick="showView('swipe')">Discover Devs</button>
     </div>`;
     return;
   }
 
-  container.innerHTML = matchedUsers.map(dev => {
+  container.innerHTML = requestsHtml + matchedUsers.map(dev => {
     const msgs = DB.getMessages(ME.id, dev.id);
     const last = msgs[msgs.length - 1];
     const unread = msgs.filter(m => m.from !== ME.id && !m.read).length;
@@ -1905,7 +1987,7 @@ function showView(name) {
 
   if (name === 'matches')  renderMatches();
   if (name === 'projects') renderProjects();
-  if (name === 'messages') renderChatList();
+  if (name === 'messages') { renderChatList(); DB.refreshNotifications().then(() => { renderChatList(); updateBadges(); }).catch(() => {}); }
   if (name === 'profile')  applyProfileToUI();
 }
 
@@ -1969,7 +2051,8 @@ function escHtml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 async function deleteAccount() {

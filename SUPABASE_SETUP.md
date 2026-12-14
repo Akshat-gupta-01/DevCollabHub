@@ -22,6 +22,20 @@ This creates the tables `profiles`, `projects`, `project_applications`,
 functions, and the row level security rules. The rules stop one user from
 reading or changing another user's private rows.
 
+## Step 2b — Add connection requests
+
+This step needs the step above. Run it once, and also run it again after you
+pull a newer version of this project.
+
+1. Open **SQL Editor** → **New query**.
+2. Open `supabase/migrations/20261214_connection_requests.sql`. Copy all of it
+   and paste it into the editor.
+3. Click **Run**. You should see "Success. No rows returned".
+
+Now a right swipe sends a connection request. The other developer gets a
+message and can accept or decline it. Accepting makes the match, so the two of
+you can chat.
+
 ## Step 3 — Copy your keys
 
 In the Supabase dashboard open **Settings** → **API Keys**. Older projects call
