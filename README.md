@@ -1,43 +1,207 @@
-# DevCollabHub
+# 🚀 DevMatch
 
-DevCollabHub is a developer matchmaking and collaboration app: profiles, projects, applications, matches, notifications, bookmarks and private messages.
+DevMatch is a full-stack web application that connects developers based on their skills, interests, and collaboration goals. It helps developers find teammates, collaborate on projects, and build a strong professional network.
 
-Sign in and the database use **Supabase**. Follow [SUPABASE_SETUP.md](SUPABASE_SETUP.md) once to connect your own project. To put the site online, follow [DEPLOY.md](DEPLOY.md).
+--- 
 
-## Run the app
+## 🌐 Live Demo
+
+👉 https://dev-match-web.netlify.app/
+
+---
+
+## ✨ Features
+
+* 🔐 Secure Authentication (JWT-based Login & Signup)
+* 👤 Developer Profiles (skills, bio, projects)
+* 🔍 Smart Developer Matching System
+* ❤️ Like & Connect with Developers
+* 💬 Real-time Chat (optional / extendable)
+* 📂 Project Collaboration
+* 📱 Fully Responsive Design
+
+---
+
+## 🛠️ Tech Stack
+
+### Frontend
+
+* React.js
+* HTML5, CSS3
+* Tailwind CSS / Bootstrap
+* Axios
+
+### Backend
+
+* Node.js
+* Express.js
+
+### Database
+
+* Firebase
+
+### Tools & Utilities
+
+* Git & GitHub
+* Postman
+* JWT Authentication
+
+---
+
+## 📁 Project Structure
+
+```
+DevMatch/
+│
+├── client/          # React frontend
+├── server/          # Node + Express backend
+├── models/          # Database schemas
+├── routes/          # API routes
+├── controllers/     # Business logic
+├── middleware/      # Authentication middleware
+├── config/          # Database configuration
+└── README.md
+```
+
+---
+
+## ⚙️ Installation & Setup
+
+```bash
+# Clone the repository
+git clone https://github.com/Akshat-gupta-01/DevMatch.git
+cd DevMatch
+
+# Install backend dependencies
+cd server
+npm install
+
+# Install frontend dependencies
+cd ../client
+npm install
+
+# Go back to root
+cd ..
+
+# Run backend (Terminal 1)
+cd server && npm run dev
+
+# Run frontend (Terminal 2)
+cd client && npm start
+```
+
+---
+
+## 🔑 Environment Variables
+
+Create a `.env` file inside the **server folder** and add:
+
+```
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secret_key
+```
+
+---
+
+## 🌐 API Endpoints
+
+### 🔐 Auth Routes
+
+* `POST /api/auth/register` → Register user
+* `POST /api/auth/login` → Login user
+
+### 👤 User Routes
+
+* `GET /api/users` → Get all users
+* `GET /api/users/:id` → Get user profile
+
+### 🤝 Match Routes
+
+* `POST /api/match` → Match developers
+* `GET /api/match/:id` → Get matches
+
+---
+
+## 🚀 Deployment
+
+### Frontend (Vercel / Netlify)
+
+```
+npm run build
+```
+
+### Backend (Render / Railway)
+
+* Set environment variables
+* Deploy using GitHub integration
+
+---
+
+## 📸 Screenshots
+
+*Add screenshots of your project here (UI, dashboard, matching system, etc.)*
+
+---
+
+## 🧪 Future Improvements
+
+* 🔔 Notification system
+* 🤖 AI-based developer matching
+* 📹 Video collaboration
+* 🌍 Advanced search & filters
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a new branch
+
+   ```
+   git checkout -b feature-name
+   ```
+3. Commit your changes
+
+   ```
+   git commit -m "Added new feature"
+   ```
+4. Push to GitHub
+
+   ```
+   git push origin feature-name
+   ```
+5. Open a Pull Request 🚀
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+---
+
+## 👨‍💻 Author
+
+**Akshat Gupta**
+GitHub: https://github.com/Akshat-gupta-01
+
+---
+
+## ⭐ Support
+
+If you like this project, please give it a ⭐ and share it!
+
+---
+
+---
+
+## Run it locally (Supabase version)
+
+This version uses Supabase for sign-in and the database.
 
 1. Copy `.env.example` to `.env` and fill in `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY`.
-2. Run the database migration from `supabase/migrations/` in the Supabase SQL editor.
-3. Start the server:
+2. Run the SQL in `supabase/migrations/` in the Supabase SQL editor.
+3. Run `npm start` and open http://localhost:3000.
 
-~~~bash
-npm start
-~~~
-
-Then open <http://localhost:3000>.
-
-## Where data lives
-
-- Accounts and sign-in sessions: Supabase Auth.
-- Profiles, projects, applications, swipes, matches, notifications, bookmarks and encrypted messages: Supabase Postgres tables, protected by row level security.
-- Device encryption keys for private messages: the browser's `IndexedDB`.
-- The signed-in session token: the browser's `localStorage`, under `dch_session_v1`.
-
-## Security model
-
-- The browser holds only the publishable key. Row level security decides which rows a user can read or write.
-- The secret key stays on the Node server and is used only by `POST /api/delete-account`.
-- Message bodies and code snippets are encrypted in the browser with ECDH P-256 and AES-GCM before upload. The database stores only ciphertext, an IV and metadata.
-- The match decision runs inside Postgres (`record_swipe`), so a client cannot create a match on its own.
-
-Device-bound encryption favours privacy over multi-device access. Encrypted messages cannot be read on a different browser profile.
-
-## Server endpoints
-
-- `GET /api/health` — server status and whether Supabase is configured.
-- `GET /api/config` — the project URL and publishable key for the browser.
-- `POST /api/delete-account` — permanent account deletion for the signed-in user.
-
-## Remove old local data
-
-Older versions of this app stored accounts and chats in the browser. On load the app clears those leftover keys (`dch_local_*`, `dch_*` cache keys and the old session key) automatically.
+Full guide: [SUPABASE_SETUP.md](SUPABASE_SETUP.md). To put the site online: [DEPLOY.md](DEPLOY.md).
