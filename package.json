@@ -1,0 +1,16 @@
+{
+  "name": "devcollabhub",
+  "version": "2.0.0",
+  "description": "DevCollabHub with Supabase Auth, PostgreSQL RLS, and device-encrypted messaging",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["developer", "collaboration", "supabase", "postgresql", "authentication", "rls", "e2ee"],
+  "author": "DevCollabHub",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -3,15 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DevMatch – Sign In</title>
-  <meta name="description" content="Join DevMatch – the developer collaboration platform. Find teammates, build projects, and grow your dev network." />
+  <title>DevCollabHub – Sign In</title>
+  <meta name="description" content="Join DevCollabHub – developer collaboration platform with end-to-end encryption and AI matchmaking. Runs entirely on your device." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="auth.css" />
-  <!-- Firebase SDK (compat) for cloud database if configured -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="auth.css?v=6" />
+  <link rel="stylesheet" href="theme.css?v=1" />
 </head>
 <body>
   <div class="auth-page">
@@ -20,21 +17,16 @@
       <div class="brand-content">
         <div class="brand-logo-wrap">
           <span class="brand-logo-icon">⌨️</span>
-          <span class="brand-logo-text">DevMatch</span>
+          <span class="brand-logo-text">DevCollabHub</span>
         </div>
         <h1 class="brand-headline">Find your<br/><span class="highlight">dream dev team</span></h1>
-        <p class="brand-sub">The Tinder‑style platform where developers meet, match, and build amazing things together.</p>
+        <p class="brand-sub">The collaboration platform where developers meet, match, and build amazing things together.</p>
         <div class="brand-features">
           <div class="feat"><span class="feat-icon">🔥</span><span>Skill-based matching</span></div>
           <div class="feat"><span class="feat-icon">💚</span><span>Swipe to collaborate</span></div>
-          <div class="feat"><span class="feat-icon">🚀</span><span>Project board</span></div>
+          <div class="feat"><span class="feat-icon">🔒</span><span>Local, end-to-end encrypted storage</span></div>
           <div class="feat"><span class="feat-icon">🐙</span><span>GitHub integration</span></div>
           <div class="feat"><span class="feat-icon">💬</span><span>Real-time messaging</span></div>
-        </div>
-        <div class="brand-stats">
-          <div class="bstat" id="bstatUsers"><span>0</span><label>Developers</label></div>
-          <div class="bstat" id="bstatProjects"><span>0</span><label>Projects</label></div>
-          <div class="bstat" id="bstatMatches"><span>0</span><label>Matches Made</label></div>
         </div>
       </div>
       <div class="brand-glow"></div>
@@ -52,7 +44,7 @@
         <!-- ===== LOGIN FORM ===== -->
         <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)" novalidate>
           <h2>Welcome back! 👋</h2>
-          <p class="form-sub">Sign in to your DevMatch account</p>
+          <p class="form-sub">Sign in to your DevCollabHub account</p>
 
           <div class="field-group">
             <label for="loginEmail">Email</label>
@@ -66,11 +58,12 @@
             <label for="loginPassword">Password</label>
             <div class="field-wrap">
               <span class="field-icon">🔒</span>
-              <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required />
-              <button type="button" class="toggle-pw" onclick="togglePw('loginPassword', this)">👁</button>
+              <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required minlength="8" />
+              <button type="button" class="toggle-pw" onclick="togglePw('loginPassword', this)">🙈</button>
             </div>
           </div>
 
+          <p class="form-switch" style="margin-top:-4px; text-align:right;"><a onclick="requestPasswordReset()">Forgot password?</a></p>
           <div class="form-error" id="loginError"></div>
 
           <button type="submit" class="auth-btn" id="loginBtn">
@@ -83,22 +76,22 @@
 
         <!-- ===== SIGNUP FORM ===== -->
         <form id="signupForm" class="auth-form hidden" onsubmit="handleSignup(event)" novalidate>
-          <h2>Join DevMatch 🚀</h2>
-          <p class="form-sub">Create your free developer profile</p>
+          <h2>Join DevCollabHub 🚀</h2>
+          <p class="form-sub">Create your developer profile</p>
 
           <div class="field-row">
             <div class="field-group">
               <label for="signupName">Full Name <span class="req">*</span></label>
               <div class="field-wrap">
                 <span class="field-icon">👤</span>
-                <input type="text" id="signupName" placeholder="Alex Johnson" required />
+                <input type="text" id="signupName" placeholder="Enter Your Name" required />
               </div>
             </div>
             <div class="field-group">
               <label for="signupTitle">Your Role <span class="req">*</span></label>
               <div class="field-wrap">
                 <span class="field-icon">💼</span>
-                <input type="text" id="signupTitle" placeholder="Full Stack Dev" required />
+                <input type="text" id="signupTitle" placeholder="e.g. Frontend Developer" required />
               </div>
             </div>
           </div>
@@ -107,7 +100,7 @@
             <label for="signupEmail">Email <span class="req">*</span></label>
             <div class="field-wrap">
               <span class="field-icon">✉️</span>
-              <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email" required />
+              <input type="email" id="signupEmail" placeholder="Enter Your Email" autocomplete="email" required />
             </div>
           </div>
 
@@ -115,8 +108,8 @@
             <label for="signupPassword">Password <span class="req">*</span></label>
             <div class="field-wrap">
               <span class="field-icon">🔒</span>
-              <input type="password" id="signupPassword" placeholder="Min 8 characters" autocomplete="new-password" required minlength="8" />
-              <button type="button" class="toggle-pw" onclick="togglePw('signupPassword', this)">👁</button>
+              <input type="password" id="signupPassword" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8" />
+              <button type="button" class="toggle-pw" onclick="togglePw('signupPassword', this)">🙈</button>
             </div>
           </div>
 
@@ -150,35 +143,53 @@
           <div class="form-error" id="signupError"></div>
 
           <button type="submit" class="auth-btn" id="signupBtn">
-            <span class="btn-label">Create Account</span>
-            <span class="btn-ico">→</span>
+            <span class="btn-label">Create Account →</span>
+            <span class="btn-ico">🚀</span>
           </button>
 
           <p class="form-switch">Already a member? <a onclick="switchTab('login')">Sign in →</a></p>
         </form>
+
+        <!-- ===== PASSWORD RECOVERY ===== -->
+        <form id="recoveryForm" class="auth-form hidden" onsubmit="handlePasswordUpdate(event)" novalidate>
+          <h2>Set a new password</h2>
+          <p class="form-sub">Choose a strong password for your DevCollabHub account.</p>
+
+          <div class="field-group">
+            <label for="recoveryPassword">New Password</label>
+            <div class="field-wrap">
+              <span class="field-icon">🔒</span>
+              <input type="password" id="recoveryPassword" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8" />
+              <button type="button" class="toggle-pw" onclick="togglePw('recoveryPassword', this)">🙈</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="recoveryPasswordConfirm">Confirm New Password</label>
+            <div class="field-wrap">
+              <span class="field-icon">🔒</span>
+              <input type="password" id="recoveryPasswordConfirm" placeholder="Repeat your new password" autocomplete="new-password" required minlength="8" />
+              <button type="button" class="toggle-pw" onclick="togglePw('recoveryPasswordConfirm', this)">🙈</button>
+            </div>
+          </div>
+
+          <div class="form-error" id="recoveryError"></div>
+          <button type="submit" class="auth-btn" id="recoveryBtn">
+            <span class="btn-label">Set New Password</span><span class="btn-ico">→</span>
+          </button>
+        </form>
+
       </div>
 
-      <!-- Decorative code snippet -->
-      <div class="code-deco">
-        <pre><code><span class="kw">const</span> dream = <span class="fn">findTeammate</span>({
-  skills: [<span class="str">'React'</span>, <span class="str">'Node.js'</span>],
-  vibe: <span class="str">'hackathon-ready'</span>
-});
-<span class="cm">// 💚 Match found!</span></code></pre>
-      </div>
     </div>
+
   </div>
 
-  <script src="db.js"></script>
-  <script src="auth.js"></script>
+  <script src="db.js?v=6"></script>
+  <script src="auth.js?v=6"></script>
   <script>
-    (function() {
-      const user = DB.getCurrentUser();
-      if (user) { window.location.replace('index.html'); return; }
-      const stats = DB.getStats();
-      document.querySelector('#bstatUsers span').textContent = stats.users;
-      document.querySelector('#bstatProjects span').textContent = stats.projects;
-      document.querySelector('#bstatMatches span').textContent = stats.matches;
+    (async function() {
+      await initializeAuthPage();
     })();
   </script>
 </body>

@@ -1,33 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DevMatch – Find Your Dream Dev Team</title>
-  <meta name="description" content="Skill-based Tinder for developers. Swipe, match, and build amazing projects with the right teammates." />
+  <title>DevCollabHub – Next-Gen Developer Collaboration & Matchmaking</title>
+  <meta name="description"
+    content="Skill-based collaboration platform for developers. End-to-end encrypted messaging, pair-programming rooms, local storage, and AI matchmaking." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
-  <!-- Firebase SDK (compat mode) — Required for cloud database -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <script src="db.js"></script>
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="extras.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="extras.css?v=6" />
+  <link rel="stylesheet" href="theme.css?v=1" />
 </head>
+
 <body>
+
+  <!-- ===== FLOATING NOTIFICATION POPUPS CONTAINER ===== -->
+  <div class="notification-popup-container" id="notificationPopupContainer"></div>
 
   <!-- ===== NAVBAR ===== -->
   <nav id="navbar" class="navbar">
-    <div class="nav-brand">
+    <div class="nav-brand" onclick="showView('swipe')">
       <span class="brand-icon">⌨️</span>
-      <span class="brand-name">DevMatch</span>
+      <span class="brand-name">DevCollabHub</span>
     </div>
+
+
     <div class="nav-links" id="navLinks">
-      <button class="nav-btn active" data-view="swipe"    onclick="showView('swipe')">
+      <button class="nav-btn active" data-view="swipe" onclick="showView('swipe')">
         <span class="nav-icon">🔥</span> Discover
       </button>
-      <button class="nav-btn" data-view="matches"  onclick="showView('matches')">
+      <button class="nav-btn" data-view="matches" onclick="showView('matches')">
         <span class="nav-icon">💚</span> Matches
         <span class="nav-badge" id="matchBadge" style="display:none">0</span>
       </button>
@@ -38,16 +44,42 @@
         <span class="nav-icon">💬</span> Messages
         <span class="nav-badge" id="msgBadge" style="display:none">0</span>
       </button>
-      <button class="nav-btn" data-view="profile"  onclick="showView('profile')">
+      <button class="nav-btn" data-view="profile" onclick="showView('profile')">
         <span class="nav-icon">👤</span> Profile
       </button>
     </div>
+
     <div class="nav-right">
-      <div class="db-mode-badge" id="dbModeBadge" title="Database mode"></div>
-      <div class="nav-avatar" onclick="showView('profile')">
-        <img src="" id="navAvatar" alt="You" />
-        <div class="online-dot"></div>
+      <!-- Audio Mute/Unmute Toggle -->
+      <button class="icon-nav-btn" id="soundToggleBtn" onclick="toggleAudio()" title="Sound Effects (Mute/Unmute)">
+        🔊
+      </button>
+
+      <!-- Notifications Bell & Dropdown -->
+      <div class="notif-wrapper" id="notifWrapper">
+        <button class="icon-nav-btn" id="navNotificationsBtn" onclick="toggleNotificationsMenu(event)" title="Notifications">
+          🔔
+          <span class="notif-badge" id="notifCountBadge" style="display:none">0</span>
+        </button>
+        <div class="notifications-dropdown" id="notificationsMenu" style="display:none">
+          <div class="notif-dropdown-header">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span>🔔</span>
+              <h4>Activity & Alerts</h4>
+            </div>
+            <button class="notif-mark-read" onclick="markAllNotificationsRead()">Mark all read</button>
+          </div>
+          <div class="notif-dropdown-list" id="notificationsList"></div>
+        </div>
       </div>
+
+      <!-- Avatar -->
+      <div class="nav-avatar" onclick="showView('profile')" title="My Profile">
+        <img src="" id="navAvatar" alt="You" />
+        <div class="online-dot" id="navOnlineDot"></div>
+      </div>
+
+      <!-- Sign Out -->
       <button class="logout-btn" onclick="DB.logout()" title="Sign out">⏻</button>
     </div>
   </nav>
@@ -59,7 +91,18 @@
     <div id="view-swipe" class="view active">
       <div class="swipe-container">
         <div class="swipe-header">
-          <h1>Find Your Dev Partner</h1>
+          <div class="swipe-title-row">
+            <h1>Find Your Dev Partner</h1>
+            <div class="swipe-hotkeys-hint">
+              <span>⌨️ <b>←</b> Pass</span>
+              <span><b>→</b> Match</span>
+              <span><b>↑</b> Super</span>
+              <span><b>↺</b> Undo</span>
+            </div>
+          </div>
+          <div class="swipe-search-wrap">
+            <input type="text" id="devNameSearch" placeholder="🔍 Search developers by name..." class="search-input" oninput="searchDevsByName(this.value)" />
+          </div>
           <div class="filter-pills" id="filterPills">
             <button class="pill active" onclick="filterSkill(this, '')">All</button>
             <button class="pill" onclick="filterSkill(this, 'React')">React</button>
@@ -68,21 +111,23 @@
             <button class="pill" onclick="filterSkill(this, 'AI/ML')">AI/ML</button>
             <button class="pill" onclick="filterSkill(this, 'DevOps')">DevOps</button>
             <button class="pill" onclick="filterSkill(this, 'Mobile')">Mobile</button>
+            <button class="pill" onclick="filterSkill(this, 'Rust')">Rust</button>
           </div>
         </div>
 
         <div class="card-stack" id="cardStack"></div>
 
         <div class="swipe-actions" id="swipeActions">
-          <button class="action-btn skip"      onclick="swipeCard('left')"  title="Pass">✕</button>
-          <button class="action-btn superlike" onclick="swipeCard('super')" title="Super Like">⭐</button>
-          <button class="action-btn like"      onclick="swipeCard('right')" title="Connect">✓</button>
+          <button class="action-btn rewind" id="rewindBtn" onclick="rewindSwipe()" title="Undo Last Swipe (↺)">↺</button>
+          <button class="action-btn skip" onclick="swipeCard('left')" title="Pass (←)">✕</button>
+          <button class="action-btn superlike" onclick="swipeCard('super')" title="Super Like (↑)">⭐</button>
+          <button class="action-btn like" onclick="swipeCard('right')" title="Connect (→)">✓</button>
         </div>
 
         <div class="empty-state" id="emptyState" style="display:none">
           <div class="empty-icon" id="emptyIcon">🔍</div>
           <h2 id="emptyTitle">No developers yet</h2>
-          <p id="emptyDesc">Be the first! Share this app with other developers so they can join.</p>
+          <p id="emptyDesc">Invite other developers to join DevCollabHub. Once they sign up, they'll appear here for you to connect with.</p>
           <div class="empty-actions" id="emptyActions">
             <button class="btn-primary" onclick="shareApp()">📤 Invite Developers</button>
             <button class="btn-secondary" onclick="resetCards()">↺ Reset Swipes</button>
@@ -95,8 +140,13 @@
     <div id="view-matches" class="view">
       <div class="section-container">
         <div class="section-header">
-          <h1>Your Matches</h1>
-          <p>Developers who want to collaborate with you</p>
+          <div>
+            <h1>Your Matches</h1>
+            <p>Developers who want to collaborate and build projects with you</p>
+          </div>
+          <div class="matches-header-actions">
+            <input type="text" id="matchesSearch" placeholder="🔍 Search matches..." class="search-input" oninput="filterMatches(this.value)" />
+          </div>
         </div>
         <div class="matches-grid" id="matchesGrid"></div>
       </div>
@@ -106,18 +156,30 @@
     <div id="view-projects" class="view">
       <div class="section-container">
         <div class="section-header">
-          <h1>Project Board</h1>
-          <p>Find projects that need your skills, or post your own</p>
+          <div>
+            <h1>Project Board & Hackathon Teams</h1>
+            <p>Find projects needing your skills, build teams, or launch your startup idea</p>
+          </div>
           <button class="btn-primary" onclick="showPostProject()">+ Post Project</button>
         </div>
+
+        <!-- Project Board Multi-Tabs -->
+        <div class="project-board-tabs" id="projectBoardTabs">
+          <button class="p-tab active" data-tab="all" onclick="switchProjectTab('all')">🌐 All Projects</button>
+          <button class="p-tab" data-tab="my" onclick="switchProjectTab('my')">📁 My Projects</button>
+          <button class="p-tab" data-tab="saved" onclick="switchProjectTab('saved')">⭐ Saved Projects</button>
+          <button class="p-tab" data-tab="applied" onclick="switchProjectTab('applied')">🙋 Applied</button>
+        </div>
+
         <div class="project-filters">
-          <input type="text" id="projectSearch" placeholder="🔍 Search projects..." oninput="filterProjects()" class="search-input" />
+          <input type="text" id="projectSearch" placeholder="🔍 Search projects by title, stack, or role..." oninput="filterProjects()" class="search-input" />
           <div class="filter-pills">
             <button class="pill active" onclick="filterProjectTag(this, '')">All</button>
             <button class="pill" onclick="filterProjectTag(this, 'hackathon')">Hackathon</button>
             <button class="pill" onclick="filterProjectTag(this, 'startup')">Startup</button>
             <button class="pill" onclick="filterProjectTag(this, 'open-source')">Open Source</button>
             <button class="pill" onclick="filterProjectTag(this, 'learning')">Learning</button>
+            <button class="pill" onclick="filterProjectTag(this, 'others')">Others</button>
           </div>
         </div>
         <div class="projects-grid" id="projectsGrid"></div>
@@ -129,15 +191,19 @@
       <div class="messages-layout">
         <div class="chat-list" id="chatList">
           <div class="chat-list-header">
-            <h2>Messages</h2>
-            <input type="text" placeholder="Search..." class="chat-search" oninput="filterChats(this.value)" />
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h2>Encrypted Chats</h2>
+              <span class="security-badge-sm" title="End-to-End Encrypted">🔒 AES-256</span>
+            </div>
+            <input type="text" placeholder="Search conversations..." class="chat-search" oninput="filterChats(this.value)" />
           </div>
           <div id="chatItems"></div>
         </div>
         <div class="chat-panel" id="chatPanel">
           <div class="chat-empty">
             <div class="chat-empty-icon">💬</div>
-            <p>Select a conversation to start messaging</p>
+            <h3>Your Messages are End-to-End Encrypted</h3>
+            <p>Select a collaborator from the left to start a real-time pair-programming discussion or launch a video room.</p>
           </div>
         </div>
       </div>
@@ -149,7 +215,7 @@
         <div class="profile-hero">
           <div class="profile-avatar-wrapper">
             <img src="" id="profileAvatar" alt="Your avatar" class="profile-avatar" />
-            <button class="avatar-edit-btn" onclick="document.getElementById('avatarUpload').click()">📷</button>
+            <button class="avatar-edit-btn" onclick="document.getElementById('avatarUpload').click()" title="Change avatar">📷</button>
             <input type="file" id="avatarUpload" style="display:none" accept="image/*" onchange="uploadAvatar(event)" />
           </div>
           <div class="profile-info">
@@ -159,10 +225,24 @@
             </div>
             <p id="profileTitle" contenteditable="true" spellcheck="false" class="profile-title">Your Role</p>
             <p class="profile-email" id="profileEmail"></p>
+
             <div class="profile-github">
-              <span class="github-icon">🔗</span>
+              <span class="github-icon">🐙</span>
               <input type="url" id="githubInput" placeholder="https://github.com/username" class="github-input" />
             </div>
+
+            <!-- Social Links Inputs -->
+            <div class="profile-socials-row">
+              <div class="social-input-item">
+                <span>🔗 Portfolio:</span>
+                <input type="url" id="profileWebsite" placeholder="https://yourportfolio.dev" class="social-text-input" />
+              </div>
+              <div class="social-input-item">
+                <span>💼 LinkedIn:</span>
+                <input type="text" id="profileLinkedin" placeholder="linkedin.com/in/username" class="social-text-input" />
+              </div>
+            </div>
+
             <div class="profile-stats">
               <div class="stat"><span id="statMatches">0</span><label>Matches</label></div>
               <div class="stat"><span id="statLikes">0</span><label>Likes Given</label></div>
@@ -186,28 +266,42 @@
         <div class="profile-body">
           <div class="profile-card">
             <h3>About Me</h3>
-            <textarea id="profileBio" rows="4" placeholder="Tell other developers about yourself, what you're working on, and what kind of collaborator you're looking for..."></textarea>
+            <textarea id="profileBio" rows="4"
+              placeholder="Tell other developers about your background, what projects you're building, and who you want to collaborate with..."></textarea>
           </div>
 
           <div class="profile-card">
-            <h3>My Skills</h3>
+            <h3>My Skills & Tech Stack</h3>
             <div class="skills-input-area">
-              <input type="text" id="skillInput" placeholder="Add a skill (e.g. React, Python...)" class="skill-text-input" onkeydown="addSkillOnEnter(event)" list="skillSuggestions" />
+              <input type="text" id="skillInput" placeholder="Add a skill (e.g. React, Python, Rust...)"
+                class="skill-text-input" onkeydown="addSkillOnEnter(event)" list="skillSuggestions" />
               <datalist id="skillSuggestions">
-                <option value="React"/><option value="Vue"/><option value="Angular"/>
-                <option value="Node.js"/><option value="Python"/><option value="Django"/>
-                <option value="FastAPI"/><option value="Go"/><option value="Rust"/>
-                <option value="TypeScript"/><option value="JavaScript"/><option value="Java"/>
-                <option value="Flutter"/><option value="React Native"/><option value="Swift"/>
-                <option value="Docker"/><option value="Kubernetes"/><option value="AWS"/>
-                <option value="Firebase"/><option value="MongoDB"/><option value="PostgreSQL"/>
-                <option value="GraphQL"/><option value="AI/ML"/><option value="PyTorch"/>
-                <option value="TensorFlow"/><option value="Next.js"/><option value="Three.js"/>
-                <option value="Figma"/><option value="DevOps"/><option value="Solidity"/>
+                <option value="React" /><option value="Vue" /><option value="Angular" />
+                <option value="Node.js" /><option value="Python" /><option value="Django" />
+                <option value="FastAPI" /><option value="Go" /><option value="Rust" />
+                <option value="TypeScript" /><option value="JavaScript" /><option value="Java" />
+                <option value="Flutter" /><option value="React Native" /><option value="Docker" />
+                <option value="Kubernetes" /><option value="AWS" /><option value="Firebase" />
+                <option value="MongoDB" /><option value="PostgreSQL" /><option value="GraphQL" />
+                <option value="AI/ML" /><option value="PyTorch" /><option value="TensorFlow" />
+                <option value="Next.js" /><option value="Three.js" /><option value="Solidity" />
+                <option value="DevOps" /><option value="Figma" />
               </datalist>
               <button class="btn-secondary" onclick="addSkill()">Add</button>
             </div>
             <div class="skills-tags" id="profileSkills"></div>
+          </div>
+
+          <!-- Featured Projects & Proof of Work -->
+          <div class="profile-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h3>Featured Projects & Proof of Work</h3>
+              <button class="btn-secondary" style="font-size:0.8rem; padding:6px 12px;" onclick="openAddFeaturedProjectModal()">+ Add Project</button>
+            </div>
+            <p style="font-size:0.85rem; color:var(--text2); margin-bottom:12px;">
+              Pin up to 3 of your best apps, libraries, or hackathon prototypes for potential collaborators to review.
+            </p>
+            <div class="featured-projects-grid" id="profileFeaturedProjects"></div>
           </div>
 
           <div class="profile-card">
@@ -236,23 +330,215 @@
           </div>
 
           <div class="profile-card">
-            <h3>GitHub Activity</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <h3>GitHub Repositories & Activity</h3>
+              <button class="btn-secondary" style="font-size:0.75rem; padding:4px 10px;" onclick="loadGitHubStats()" title="Refresh GitHub Stats">🔄 Refresh</button>
+            </div>
             <div id="githubStats" class="github-stats-panel">
-              <button class="btn-secondary" onclick="loadGitHubStats()">🔗 Load GitHub Stats</button>
+              <div style="color:var(--text3); font-size:0.85rem;">Add your GitHub profile URL above to showcase your repositories and live stats.</div>
             </div>
           </div>
 
-          <button class="btn-primary save-btn" onclick="saveProfile()">💾 Save Profile</button>
+
+          <div style="display:flex; gap:12px; margin-top:24px; flex-wrap:wrap;">
+            <button class="btn-primary" style="flex:2; min-width:200px;" onclick="saveProfile()">💾 Save Profile</button>
+            <button class="btn-secondary" style="flex:1; min-width:180px; border-color:var(--primary);" onclick="openDevCardModal()">🪪 Share Dev ID Card</button>
+            <button class="btn-danger" style="flex:1; min-width:180px;" onclick="deleteAccount()">🗑 Delete Account</button>
+          </div>
         </div>
       </div>
     </div>
 
   </div><!-- /views-container -->
 
+  <!-- ===== MOBILE FLOATING DOCK ===== -->
+  <div class="mobile-dock" id="mobileDock">
+    <button class="dock-btn active" data-view="swipe" onclick="showView('swipe')"><span>🔥</span><label>Discover</label></button>
+    <button class="dock-btn" data-view="matches" onclick="showView('matches')"><span>💚</span><label>Matches</label><span class="dock-badge" id="dockMatchBadge" style="display:none">0</span></button>
+    <button class="dock-btn" data-view="projects" onclick="showView('projects')"><span>🚀</span><label>Projects</label></button>
+    <button class="dock-btn" data-view="messages" onclick="showView('messages')"><span>💬</span><label>Messages</label><span class="dock-badge" id="dockMsgBadge" style="display:none">0</span></button>
+    <button class="dock-btn" data-view="profile" onclick="showView('profile')"><span>👤</span><label>Profile</label></button>
+  </div>
+
+  <!-- ===== COMMAND PALETTE (Ctrl+K) ===== -->
+  <div class="cmd-palette-backdrop" id="cmdPalette" style="display:none" onclick="if(event.target===this)closeCmdPalette()">
+    <div class="cmd-palette-box">
+      <div class="cmd-palette-header">
+        <span class="cmd-search-icon">🔍</span>
+        <input type="text" id="cmdInput" placeholder="Type a developer, skill (e.g. React), project, or command..." oninput="handleCmdSearch(this.value)" onkeydown="handleCmdKey(event)" />
+        <kbd onclick="closeCmdPalette()">ESC</kbd>
+      </div>
+      <div class="cmd-results" id="cmdResults"></div>
+      <div class="cmd-footer">
+        <span><b>↑↓</b> to navigate</span>
+        <span><b>↵</b> to select</span>
+        <span><b>ESC</b> to close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DEVELOPER QUICK VIEW / FLIP MODAL ===== -->
+  <div class="modal-overlay" id="devDetailModal">
+    <div class="modal-box dev-detail-modal-box">
+      <div class="modal-header">
+        <h2 id="devDetailName">Developer Profile</h2>
+        <button class="modal-close" onclick="closeDevDetailModal()">✕</button>
+      </div>
+      <div class="modal-body" id="devDetailBody"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeDevDetailModal()">Close</button>
+        <button class="btn-primary" id="devDetailActionBtn">Connect 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LIVE PAIR-PROGRAMMING CALL ROOM MODAL ===== -->
+  <div class="modal-overlay" id="callModal">
+    <div class="modal-box call-modal-box">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="pulse-red-dot"></span>
+          <h2 id="callPartnerTitle">Pair-Programming Live Room</h2>
+          <span class="security-badge-sm">🔒 Private Room</span>
+        </div>
+        <button class="modal-close" onclick="closeCallModal()">✕</button>
+      </div>
+      <div class="modal-body call-layout">
+        <!-- Virtual Video / Audio Stream Grid -->
+        <div class="call-streams-grid">
+          <div class="stream-card local">
+            <img src="" id="callMyAvatar" alt="You" class="stream-avatar" />
+            <div class="stream-overlay">
+              <span id="callMyName">You</span>
+              <div class="audio-wave"><span></span><span></span><span></span></div>
+            </div>
+          </div>
+          <div class="stream-card remote">
+            <img src="" id="callTheirAvatar" alt="Partner" class="stream-avatar" />
+            <div class="stream-overlay">
+              <span id="callTheirName">Partner</span>
+              <div class="audio-wave active"><span></span><span></span><span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collaborative Code Scratchpad -->
+        <div class="collab-scratchpad">
+          <div class="scratchpad-header">
+            <span>💻 Live Collaborative Scratchpad</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="scratchpadLang" class="scratchpad-select">
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+                <option value="typescript">TypeScript</option>
+                <option value="rust">Rust</option>
+                <option value="html">HTML</option>
+              </select>
+              <button class="btn-secondary" style="font-size:0.75rem; padding:4px 8px;" onclick="copyScratchpadCode()">Copy</button>
+            </div>
+          </div>
+          <textarea id="scratchpadCode" class="scratchpad-editor" placeholder="// Type or paste code here to pair-program in real time..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer call-footer">
+        <button class="btn-secondary" id="callMicBtn" onclick="toggleCallMic()">🎤 Mute Mic</button>
+        <button class="btn-secondary" id="callCamBtn" onclick="toggleCallCam()">📹 Toggle Camera</button>
+        <button class="btn-danger" onclick="closeCallModal()">🛑 Leave Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CODE SNIPPET INSERTION MODAL ===== -->
+  <div class="modal-overlay" id="codeSnippetModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Share Code Snippet</h2>
+        <button class="modal-close" onclick="closeCodeSnippetModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Programming Language</label>
+        <select id="snippetLang" class="modal-input">
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
+          <option value="python">Python</option>
+          <option value="rust">Rust</option>
+          <option value="go">Go</option>
+          <option value="html">HTML / CSS</option>
+          <option value="sql">SQL</option>
+        </select>
+        <label>Title / Note (optional)</label>
+        <input type="text" id="snippetTitle" placeholder="e.g. auth handler, database schema" class="modal-input" />
+        <label>Code *</label>
+        <textarea id="snippetCode" rows="8" class="modal-input" style="font-family:'Fira Code', monospace; font-size:0.85rem;" placeholder="// Paste your code snippet here..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeCodeSnippetModal()">Cancel</button>
+        <button class="btn-primary" onclick="sendCodeSnippet()">Send Code 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== APPLICANT MANAGEMENT MODAL ===== -->
+  <div class="modal-overlay" id="applicantsModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="applicantsModalTitle">Project Applicants</h2>
+        <button class="modal-close" onclick="closeApplicantsModal()">✕</button>
+      </div>
+      <div class="modal-body" id="applicantsModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeApplicantsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADD FEATURED PROJECT MODAL ===== -->
+  <div class="modal-overlay" id="featuredProjectModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Add Showcase Project</h2>
+        <button class="modal-close" onclick="closeFeaturedProjectModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Project Title *</label>
+        <input type="text" id="featTitle" placeholder="e.g. AI Prompt Engine" class="modal-input" />
+        <label>Short Description *</label>
+        <textarea id="featDesc" rows="3" placeholder="Briefly describe what it does and why you built it..." class="modal-input"></textarea>
+        <label>Tech Stack (comma separated)</label>
+        <input type="text" id="featStack" placeholder="React, Node.js, PyTorch" class="modal-input" />
+        <label>GitHub Repository URL</label>
+        <input type="url" id="featGithub" placeholder="https://github.com/username/repo" class="modal-input" />
+        <label>Live Demo URL (optional)</label>
+        <input type="url" id="featDemo" placeholder="https://myproject.dev" class="modal-input" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeFeaturedProjectModal()">Cancel</button>
+        <button class="btn-primary" onclick="submitFeaturedProject()">Pin to Profile 📌</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SHAREABLE DEVELOPER ID CARD MODAL ===== -->
+  <div class="modal-overlay" id="devCardModal">
+    <div class="modal-box dev-card-modal-box">
+      <div class="modal-header">
+        <h2>Your Developer Identity Badge</h2>
+        <button class="modal-close" onclick="closeDevCardModal()">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <canvas id="devCardCanvas" width="600" height="340" class="dev-card-canvas"></canvas>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeDevCardModal()">Close</button>
+        <button class="btn-primary" onclick="downloadDevCard()">📥 Download Badge (PNG)</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== MATCH MODAL ===== -->
   <div class="match-modal" id="matchModal">
     <div class="match-modal-content">
-      <div class="match-fireworks"></div>
+      <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
       <h2 class="match-title">It's a Match! 🎉</h2>
       <div class="match-avatars">
         <img src="" id="matchAvatar1" alt="You" />
@@ -277,20 +563,23 @@
       </div>
       <div class="modal-body">
         <label>Project Name *</label>
-        <input type="text" id="projName" placeholder="e.g. AI Resume Builder" class="modal-input" />
+        <input type="text" id="projName" placeholder="Name of your Project" class="modal-input" />
         <label>Description *</label>
-        <textarea id="projDesc" rows="3" placeholder="What are you building and why?" class="modal-input"></textarea>
+        <textarea id="projDesc" rows="3" placeholder="Write your project description" class="modal-input"></textarea>
         <label>Tech Stack (comma separated)</label>
-        <input type="text" id="projStack" placeholder="React, Node.js, MongoDB" class="modal-input" />
+        <input type="text" id="projStack" placeholder="Required skills (e.g. React, Python, Docker)" class="modal-input" />
         <label>Roles Needed</label>
-        <input type="text" id="projRoles" placeholder="Frontend Dev, ML Engineer" class="modal-input" />
-        <label>Type</label>
+        <input type="text" id="projRoles" placeholder="Roles you are looking for (e.g. Backend, AI/ML)" class="modal-input" />
+        <label>Select Project Type</label>
         <select id="projType" class="modal-input">
           <option value="hackathon">Hackathon</option>
           <option value="startup">Startup</option>
           <option value="open-source">Open Source</option>
           <option value="learning">Learning Project</option>
+          <option value="others">Others</option>
         </select>
+        <label>Target Team Size</label>
+        <input type="number" id="projCapacity" value="4" min="2" max="10" class="modal-input" />
         <label>GitHub Repo (optional)</label>
         <input type="text" id="projGithub" placeholder="https://github.com/user/repo" class="modal-input" />
       </div>
@@ -309,7 +598,7 @@
         <button class="modal-close" onclick="closeProjectDetailModal()">✕</button>
       </div>
       <div class="modal-body" id="pdBody"></div>
-      <div class="modal-footer">
+      <div class="modal-footer" id="pdFooter">
         <button class="btn-secondary" onclick="closeProjectDetailModal()">Close</button>
         <button class="btn-primary" id="pdApplyBtn" onclick="applyToProject()">🙋 Apply to Join</button>
       </div>
@@ -320,7 +609,8 @@
   <div class="toast" id="toast"></div>
 
   <!-- Scripts -->
-  <script src="db.js"></script>
-  <script src="app.js"></script>
+  <script src="db.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
+
 </html>
