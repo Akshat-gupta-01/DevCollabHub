@@ -797,7 +797,19 @@ async function finalizeSwipe(direction) {
   document.removeEventListener('mouseup', dragEnd);
   document.removeEventListener('touchend', dragEnd);
 
-  const isMatch = await DB.recordSwipe(ME.id, devId, direction === 'super' ? 'super' : direction);
+  let isMatch = false;
+  try {
+    isMatch = await DB.recordSwipe(ME.id, devId, direction === 'super' ? 'super' : direction);
+  } catch (err) {
+    // Put the card back, so a failed swipe is not lost without a word.
+    showToast('⚠️ ' + (err.message || 'Could not save your swipe.'));
+    card.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+    card.style.transform = '';
+    card.style.opacity = '1';
+    activeDrag = null;
+    DB.refreshRemote().catch(() => {});
+    return;
+  }
   if (!isMatch && (direction === 'right' || direction === 'super')) {
     showToast('📨 Connection request sent to ' + dev.name);
   }

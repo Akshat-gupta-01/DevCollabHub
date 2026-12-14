@@ -32,6 +32,9 @@ pull a newer version of this project.
    and paste it into the editor.
 3. Click **Run**. You should see "Success. No rows returned".
 
+Run this file again whenever it changes. It replaces the functions, so running
+it twice is safe.
+
 Now a right swipe sends a connection request. The other developer gets a
 message and can accept or decline it. Accepting makes the match, so the two of
 you can chat.
