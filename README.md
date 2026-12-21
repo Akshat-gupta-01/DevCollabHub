@@ -1,66 +1,145 @@
-# 🚀 DevMatch
+<div align="center">
 
-DevMatch is a web app that connects developers by their skills, interests and
-collaboration goals. You can find teammates, send connection requests, chat in
-private and post projects that need people.
+# 🚀 DevCollabHub
 
-Sign-in and all data use **Supabase**. The app is plain HTML, CSS and JavaScript
-served by a small Node.js server.
+### Connect. Collaborate. Build Together.
+
+A developer networking and collaboration platform that helps developers discover like-minded people, build meaningful connections, exchange ideas, and collaborate on projects.
+
+<br>
+
+<a href="https://devcollabhub.onrender.com">
+  <img src="https://img.shields.io/badge/🌐_LIVE_DEMO-Visit_DevCollabHub-2ea44f?style=for-the-badge" alt="Live Demo">
+</a>
+
+<a href="https://github.com/Akshat-gupta-01/DevCollabHub">
+  <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub">
+</a>
+
+<br><br>
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
+
+</div>
 
 ---
 
+## 📌 About The Project
+
+**DevCollabHub** is a web-based developer networking and collaboration platform designed to bring developers together.
+
+Finding the right people to work with on a project can be challenging. DevCollabHub makes this easier by allowing developers to create profiles, discover people based on their skills, send connection requests, communicate through private messaging, and collaborate on projects.
+
+Whether you are looking for a teammate, exploring new development opportunities, or sharing your project ideas, DevCollabHub provides a platform to connect and grow together.
+
 ## 🌐 Live Demo
 
-Add your public address here after you deploy, for example
-`https://your-app.onrender.com`. See [DEPLOY.md](DEPLOY.md).
+### 👉 [Visit DevCollabHub](https://devcollabhub.onrender.com)
+
+Explore the platform and experience developer discovery, connections, private messaging, and project collaboration.
 
 ---
 
 ## ✨ Features
 
-* 🔐 Email and password sign-in with Supabase Auth
-* 👤 Developer profiles with skills, bio, availability and GitHub activity
-* 🔍 Discover card stack with skill filters, name search and match score
-* 📨 Connection requests — a right swipe notifies the other developer, who can
-  accept or decline. Accepting makes the match.
-* 💬 End-to-end encrypted chat (ECDH P-256 + AES-GCM)
-* 🚀 Project board with applications, accept and decline, and bookmarks
-* 🔔 Live notifications (checked every 5 seconds) and popup alerts
-* ⌨️ Command palette (Ctrl + K), sound effects and a shareable dev ID card
-* 📱 Responsive layout with a mobile dock
+### 👤 Developer Profiles
+- Create and manage developer profiles.
+- Add personal bio, technical skills, and availability.
+- Display GitHub activity.
+- Shareable developer ID cards.
+
+### 🔍 Discover Developers
+- Explore developer profiles through a swipe-based interface.
+- Search developers by name.
+- Filter developers according to skills.
+- View compatibility and match scores.
+
+### 🤝 Connection System
+- Send connection requests through swipes.
+- Receive incoming connection requests.
+- Accept or decline connection requests.
+- Create mutual connections.
+
+### 💬 Private Encrypted Chat
+- Chat privately with connected developers.
+- ECDH P-256 key exchange.
+- AES-GCM message encryption.
+- Browser-based encryption using Web Crypto API.
+
+### 🚀 Project Collaboration
+- Create and publish project ideas.
+- Discover projects looking for collaborators.
+- Apply to join projects.
+- Accept or decline project applications.
+- Bookmark interesting projects.
+
+### 🔔 Notifications
+- Notifications for connection requests.
+- Updates about project applications.
+- Live notification checking.
+- Popup alerts for important activities.
+
+### ⚡ Additional Features
+- Command palette using `Ctrl + K`.
+- Sound effects.
+- Responsive user interface.
+- Mobile-friendly navigation dock.
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Part | Used |
-| --- | --- |
-| Front end | HTML5, CSS3, plain JavaScript |
-| Server | Node.js, no framework (`server.js`) |
-| Database | Supabase Postgres with Row Level Security |
-| Auth | Supabase Auth (GoTrue) |
-| Messages | Web Crypto: ECDH P-256 keys, AES-GCM |
+| Technology | Purpose |
+|---|---|
+| HTML5 | Frontend structure |
+| CSS3 | Styling and responsive design |
+| JavaScript | Frontend functionality |
+| Node.js | Backend server |
+| Supabase | Backend services |
+| PostgreSQL | Database |
+| Supabase Auth | Authentication |
+| Row Level Security | Database access control |
+| Web Crypto API | Message encryption |
+| Render | Deployment |
 
 ---
 
-## 📁 Project Structure
+## 📂 Project Structure
 
-```
+```text
 DevCollabHub/
 │
-├── server.js            # Static file server, /api/config, /api/delete-account
-├── index.html           # Main app
-├── auth.html            # Sign in, sign up, password reset
-├── app.js               # App logic: swipes, matches, chat, projects
-├── db.js                # Supabase client, data cache, crypto helpers
-├── auth.js              # Auth page logic
-├── styles.css           # Base styles
-├── extras.css           # Extra components
-├── auth.css             # Auth page styles
-├── theme.css            # "Paper & Ink" theme (loaded last)
-├── supabase/migrations/ # SQL files you run in the Supabase SQL editor
-├── SUPABASE_SETUP.md    # Connect your own Supabase project
-├── DEPLOY.md            # Put the site online
+├── supabase/
+│   └── migrations/
+│       ├── 20260910_secure_dev_collab_hub.sql
+│       └── 20261214_connection_requests.sql
+│
+├── .env.example
+├── .gitignore
+│
+├── server.js
+├── index.html
+├── auth.html
+│
+├── app.js
+├── auth.js
+├── db.js
+│
+├── styles.css
+├── extras.css
+├── auth.css
+├── theme.css
+│
+├── package.json
+├── render.yaml
+│
+├── SUPABASE_SETUP.md
+├── DEPLOY.md
 └── README.md
 ```
 
@@ -68,104 +147,179 @@ DevCollabHub/
 
 ## ⚙️ Installation & Setup
 
+### 1. Clone the Repository
+
 ```bash
-# Clone the repository
 git clone https://github.com/Akshat-gupta-01/DevCollabHub.git
+```
+
+### 2. Navigate to the Project
+
+```bash
 cd DevCollabHub
+```
 
-# Install dependencies (only needed on a host; the app has no packages to add)
+### 3. Install Dependencies
+
+```bash
 npm install
+```
 
-# Copy the settings template and fill in your Supabase values
+### 4. Configure Environment Variables
+
+Create a `.env` file using `.env.example`.
+
+```bash
 cp .env.example .env
 ```
 
-Then:
+Add your Supabase credentials:
 
-1. In Supabase open **SQL Editor** and run
-   `supabase/migrations/20260910_secure_dev_collab_hub.sql`.
-2. Run `supabase/migrations/20261214_connection_requests.sql` after it, so a
-   right swipe can send a connection request.
-3. Start the app and open <http://localhost:3000>:
+```env
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_PUBLISHABLE_KEY=your_publishable_key
+SUPABASE_SECRET_KEY=your_secret_key
+
+PORT=3000
+NODE_ENV=development
+```
+
+**Important:** Never upload your `.env` file or expose your Supabase secret key publicly.
+
+### 5. Configure Supabase Database
+
+1. Create a project in Supabase.
+2. Open the Supabase Dashboard.
+3. Navigate to SQL Editor.
+4. Run the migration files in order:
+
+```text
+1. 20260910_secure_dev_collab_hub.sql
+2. 20261214_connection_requests.sql
+```
+
+### 6. Start the Application
 
 ```bash
 npm start
 ```
 
-Full guide with screenshots of each dashboard page:
-[SUPABASE_SETUP.md](SUPABASE_SETUP.md).
+Open your browser:
+
+```text
+http://localhost:3000
+```
+
+DevCollabHub is now running locally!
 
 ---
 
 ## 🔑 Environment Variables
 
-Put these in `.env` in the project root. Never commit this file.
-
-| Name | Meaning |
-| --- | --- |
-| `SUPABASE_URL` | Your project URL, like `https://abcdefg.supabase.co` |
-| `SUPABASE_PUBLISHABLE_KEY` | Public key, safe for the browser |
-| `SUPABASE_SECRET_KEY` | Secret key, server only (account deletion) |
-| `PORT` | Port for the local server, default `3000` |
-| `NODE_ENV` | `development` or `production` |
-
-The browser gets the first two from `GET /api/config`. The secret key stays on
-the server.
+| Variable | Description |
+|---|---|
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Public Supabase key |
+| `SUPABASE_SECRET_KEY` | Server-side secret key |
+| `PORT` | Application port |
+| `NODE_ENV` | Application environment |
 
 ---
 
-## 🌐 Server Routes
+## 🌐 API Endpoints
 
-| Route | What it does |
-| --- | --- |
-| `GET /api/health` | Status check, says if Supabase is set up |
-| `GET /api/config` | Sends the Supabase URL and publishable key to the browser |
-| `POST /api/delete-account` | Deletes the signed-in user with the secret key |
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Checks server and Supabase configuration |
+| GET | `/api/config` | Provides public Supabase configuration |
+| POST | `/api/delete-account` | Deletes the authenticated user account |
 
-All other data goes straight from the browser to Supabase. Row Level Security
-decides who may read or write each row.
+Database operations are handled through Supabase, with Row Level Security controlling data access.
+
+---
+
+## 🔐 Security
+
+Security is an important part of DevCollabHub.
+
+- Supabase Authentication for user authentication.
+- PostgreSQL Row Level Security for database access.
+- ECDH P-256 for cryptographic key exchange.
+- AES-GCM for message encryption.
+- Web Crypto API for browser-side cryptographic operations.
+- Environment variables for protecting server credentials.
+
+**Note:** Losing a device encryption key may make previously encrypted messages inaccessible on that device.
 
 ---
 
 ## 🚀 Deployment
 
-The app needs a host that runs a Node.js server, because of the two `/api`
-routes above. **Render** is the simplest free choice; Railway works too. Vercel
-and Netlify cannot run this server.
+DevCollabHub is deployed using **Render**.
 
-Follow [DEPLOY.md](DEPLOY.md). Short version: push to GitHub, make a Render Web
-Service with build `npm install` and start `npm start`, then add the three
-Supabase values in Render **Environment**. `render.yaml` is included.
+### Live Application
 
-After the first deploy, add your new address to Supabase
-**Authentication** → **URL Configuration**, in **Site URL** and **Redirect URLs**.
+👉 https://devcollabhub.onrender.com
+
+### Deployment Steps
+
+1. Push your project to GitHub.
+2. Create a new Web Service on Render.
+3. Connect your GitHub repository.
+4. Set the build command:
+
+```bash
+npm install
+```
+
+5. Set the start command:
+
+```bash
+npm start
+```
+
+6. Add the required Supabase environment variables.
+7. Deploy your application.
+
+For additional instructions, refer to [DEPLOY.md](DEPLOY.md).
 
 ---
 
-## 🧪 Notes
+## 🔮 Future Improvements
 
-* The built-in Supabase email sender allows 2 emails per hour. Add your own SMTP
-  server to raise it.
-* Auth rate limits are the same on every plan. Change them in
-  **Authentication** → **Rate Limits**.
-* Messages are encrypted in the browser. A lost device key means old messages
-  cannot be read on that device.
+- Enhanced developer recommendation system.
+- Improved real-time messaging.
+- Advanced developer search and filtering.
+- More profile customization options.
+- Improved project discovery.
+- Additional collaboration tools.
 
 ---
 
 ## 👨‍💻 Author
 
 **Akshat Gupta**
-GitHub: <https://github.com/Akshat-gupta-01>
 
----
+Computer Science & Engineering Student
 
-## 📄 License
-
-MIT License.
+- GitHub: [@Akshat-gupta-01](https://github.com/Akshat-gupta-01)
 
 ---
 
 ## ⭐ Support
 
-If you like this project, please give it a ⭐ and share it.
+If you find DevCollabHub interesting or useful, consider giving this repository a ⭐ on GitHub.
+
+Your support and feedback are appreciated!
+
+---
+
+<div align="center">
+
+### Built with ❤️ by Akshat Gupta
+
+**DevCollabHub — Connect. Collaborate. Build Together.**
+
+[Live Demo](https://devcollabhub.onrender.com) · [GitHub Repository](https://github.com/Akshat-gupta-01/DevCollabHub)
+
+</div>
